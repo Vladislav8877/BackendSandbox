@@ -39,7 +39,7 @@ mvn verify
 - [ ] Итоговая работа: консольное банковское приложение (отдельный репозиторий)
 
 ### Практика по пакетам: 01-spring-core-intro
-Путь: `01-spring-core-intro/src/main/java/io/github/vladislav8877/springcore/`. В каждом пакете своя точка входа с `main`, запуск: Run рядом с `main`.
+Путь: `01-spring-core-intro/src/main/java/io/github/vladislav8877/springcore/s01_ioc`. В каждом пакете своя точка входа с `main`, запуск: Run рядом с `main`.
 
 #### IoC и ApplicationContext
 | Пакет | Что показывает |
