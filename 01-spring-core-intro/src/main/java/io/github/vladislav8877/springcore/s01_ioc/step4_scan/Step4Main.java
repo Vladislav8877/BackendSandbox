@@ -21,7 +21,7 @@ public class Step4Main {
 
 
         AnnotationConfigApplicationContext context =
-                new AnnotationConfigApplicationContext("io.github.vladislav8877.springcore.step4_scan");
+                new AnnotationConfigApplicationContext("io.github.vladislav8877.springcore.s01_ioc.step4_scan");
         GreetingPrinter printer = context.getBean(GreetingPrinter.class);
         printer.printGreeting("Vladislav");
     }
