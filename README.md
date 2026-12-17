@@ -13,7 +13,7 @@
 ```
 BackendSandbox/
 ├── pom.xml                      # родительский pom (packaging = pom)
-├── 01-spring-core-intro/        # Spring Core: введение, IoC, DI
+├── 01-spring-core-intro/        # Spring Core: введение, IoC, DI, scope бинов
 └── ...                          # новые модули добавляются по мере прохождения тем
 ```
 
@@ -34,7 +34,7 @@ mvn verify
 - [x] Dependency Injection (DI): конструктор, поле, сеттер, циклические зависимости
 - [ ] Создание бинов: Java-конфигурация, аннотации, XML
 - [ ] Жизненный цикл бина
-- [ ] Scope бинов: Singleton, Prototype
+- [x] Scope бинов: Singleton, Prototype
 - [ ] Внешние файлы свойств (.properties)
 - [ ] Aspect-Oriented Programming (AOP)
 - [ ] Итоговая работа: консольное банковское приложение (отдельный репозиторий)
@@ -84,6 +84,26 @@ mvn verify
 - Внедрение через поле в новом коде не применяем
 - Классы зависят от интерфейсов, а не от конкретных реализаций
 - Циклическую зависимость лечим пересмотром дизайна, а не обходными приёмами
+
+### s03_scope: Scope бинов
+Каждый пакет сканирует только себя (`new AnnotationConfigApplicationContext("<пакет>")`): в разных пакетах лежат классы с одинаковыми именами (`Stamp`, `DocumentService`), и при общем сканировании их имена бинов конфликтуют.
+
+| Пакет | Что показывает |
+|-------|----------------|
+| `problem_01` | Singleton с изменяемым полем (`AuditService.lastUser`): общее состояние между потоками, race condition. Решение: stateless-сервис `CorrectAuditService`, данные приходят параметром метода |
+| `problem_02` | Prototype `Stamp`, внедрённый через конструктор в singleton `DocumentService`: объект создаётся один раз, пять вызовов дают один и тот же id |
+| `sorokin_explanation` | Пример с курса: prototype `Task` внедряется в singleton `TaskManager` и `TaskExecutor`, каждый держит свою единственную ссылку; `getBean(Task.class)` дважды даёт разные объекты |
+| `always_new_prototype` | `ObjectProvider<Stamp>`: новый prototype при каждом `getObject()`, `ApplicationContext` в бизнес-логику не тянется |
+| `lookup` | `@Lookup`: Spring создаёт подкласс и подменяет метод `stamp()`, каждый вызов возвращает новый prototype |
+| `homework` | Закрепление `@Lookup`: `JobRunner` получает новый prototype `TaskContext` при каждом вызове `printTaskContext()` |
+
+**Выводы по scope:**
+- Scope определяет, сколько экземпляров создаёт контейнер и когда он их отдаёт; по умолчанию singleton (один на `ApplicationContext`, а не на JVM)
+- Singleton-бины используются разными потоками, поэтому делаем их stateless: данные запроса передаём параметрами и держим в локальных переменных
+- Prototype создаётся при каждом запросе к контейнеру; обращение к полю с сохранённой ссылкой запросом не считается
+- Prototype, внедрённый в singleton через конструктор, создаётся один раз; новый на каждую операцию получаем через `ObjectProvider<T>` или `@Lookup`
+- Для prototype контейнер не вызывает destroy-колбэки (`@PreDestroy`), ресурсы освобождает вызывающий код
+- Scope `request`, `session`, `application`, `websocket` доступны только в веб-контексте
 
 ### Следующие модули
 ---
