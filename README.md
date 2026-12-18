@@ -105,6 +105,26 @@ mvn verify
 - Для prototype контейнер не вызывает destroy-колбэки (`@PreDestroy`), ресурсы освобождает вызывающий код
 - Scope `request`, `session`, `application`, `websocket` доступны только в веб-контексте
 
+### s04: Bean Life Cycle
+Жизненный цикл бина в Spring Core: от создания до уничтожения и точки, в которые можно встроить свою логику.
+
+**Этапы singleton-бина:** конструктор → setter/field injection → `@PostConstruct` → работа → `@PreDestroy` при закрытии контекста.
+
+| Пакет | Что показывает |
+|-------|----------------|
+| `sorokin_explanation` | Порядок вызовов конструктора, setter injection, `@PostConstruct` и `@PreDestroy`; singleton и prototype |
+| `simple_example` | Lifecycle-коллбэки у компонентов, найденных через component scan |
+| `home_work` | Сравнение singleton и prototype: сколько раз создаётся бин, у кого вызывается `@PreDestroy` |
+| `task_01_pool` | Проверка настроек в `@PostConstruct` (fail fast при ошибке) и освобождение ресурсов в `@PreDestroy`; порядок уничтожения зависимых бинов |
+
+**Ключевые выводы**
+- `@PostConstruct` срабатывает после внедрения зависимостей: у singleton один раз, у prototype при каждом создании.
+- `@PreDestroy` вызывается только у singleton и только при закрытии контекста. Для prototype очистка лежит на разработчике.
+- Исключение в `@PostConstruct` не даёт контексту подняться.
+- Зависимые бины уничтожаются раньше тех, от которых зависят.
+
+**Запуск:** метод `main` в каждом пакете.
+
 ### Следующие модули
 ---
 
